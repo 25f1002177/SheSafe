@@ -4,7 +4,7 @@
 
 {% block content %}
 <div
-    class="relative flex min-h-screen w-full flex-col overflow-x-hidden pb-32 max-w-[430px] mx-auto bg-white dark:bg-background-dark">
+    style="padding-bottom:230px" class="relative flex min-h-screen w-full flex-col overflow-x-hidden max-w-[430px] mx-auto bg-white dark:bg-background-dark">
     <!-- Header Image -->
     <div class="relative h-72 w-full overflow-hidden shrink-0">
         {% set _img = vendor.images[0].url if vendor.images else '' %}
@@ -80,7 +80,7 @@
         <!-- About -->
         <h3 class="text-navy-trust dark:text-white text-lg font-bold mb-3">About this place</h3>
         <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-8">
-            {{ vendor.description if vendor.description else "Example listing for the SheSafe pitch." }}
+            {{ vendor.description if vendor.description else "Washroom access for women travellers. Book a visit time and show your QR pass on arrival." }}
         </p>
 
         <!-- Facilities/Services -->
@@ -148,7 +148,7 @@
 
     <!-- Fixed Action Bar -->
     <div
-        class="fixed bottom-0 w-full max-w-[430px] p-5 pb-8 bg-white/90 dark:bg-background-dark/95 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800 flex gap-4 z-[60]">
+        class="bg-white dark:bg-background-dark border border-slate-100 dark:border-slate-800 flex gap-3" style="position:fixed;left:50%;transform:translateX(-50%);bottom:92px;width:calc(100% - 28px);max-width:404px;padding:12px;border-radius:24px;box-shadow:0 12px 32px rgba(16,43,70,.18);z-index:70;height:auto">
         <button
             class="flex size-14 items-center justify-center rounded-2xl bg-navy-trust/5 dark:bg-slate-800 text-navy-trust dark:text-white active:scale-95 transition-all">
             <span class="material-symbols-outlined text-2xl">near_me</span>
