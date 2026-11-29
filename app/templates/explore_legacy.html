@@ -127,8 +127,8 @@
             "lat": {{ v.lat|tojson }},
             "lng": {{ v.lng|tojson }},
             "address": {{ v.address|tojson }},
-            "rating": {{ v.sample_rating|tojson }},
-            "reviews": {{ v.sample_reviews|length|tojson }},
+            "rating": 0,
+            "reviews": 0,
             "categories": {{ (v.categories|default(['Washroom']))|tojson }},
             "maps_url": {{ v.maps_url|tojson }},
             "details_url": "/demo/venue/{{ v.slug }}",
@@ -456,10 +456,10 @@
                                 <span class="material-symbols-outlined text-[16px]">directions_walk</span>
                                 <span class="font-bold text-[11px]">${distText}${showEta ? ' &bull; ' + walkTime + ' mins' : ' away'}</span>
                             </div>
-                            <div class="flex items-center gap-1 border-l border-slate-100 pl-3">
+                            ${vendor.kind === 'listing' ? '' : `<div class="flex items-center gap-1 border-l border-slate-100 pl-3">
                                 <span class="material-symbols-outlined text-primary-pink text-[18px] fill-1">star</span>
                                 <span class="text-navy-trust font-bold text-sm">${vendor.reviews > 0 ? vendor.rating : 'New'}</span>
-                            </div>
+                            </div>`}
                         </div>
                     </div>
                 </div>
@@ -469,9 +469,6 @@
                     </a>
                     <a href="${vendor.maps_url}" target="_blank" rel="noopener" class="flex-1 flex items-center justify-center h-12 rounded-2xl border-2 border-primary-pink/20 bg-primary-pink/5 text-navy-trust font-bold text-sm no-underline" style="font-size:12px;min-width:0;gap:4px">
                         <span class="material-symbols-outlined text-lg kgp-ic">directions</span>Directions
-                    </a>
-                    <a href="${vendor.details_url}" class="flex-1 flex items-center justify-center h-12 rounded-2xl border-2 border-slate-200 bg-white text-navy-trust font-bold text-sm no-underline" style="font-size:12px;min-width:0;gap:4px">
-                        <span class="material-symbols-outlined text-lg kgp-ic">star</span>Reviews
                     </a>
                 </div>` : `<div class="flex gap-1.5">
                     <a href="/vendor/${vendor.id}" class="flex-1 flex items-center justify-center gap-2 h-12 rounded-2xl bg-navy-trust text-white font-bold text-sm shadow-lg shadow-navy-trust/20 active:scale-[0.98] transition-all" style="font-size:12px;min-width:0;padding:0 4px;gap:4px">
