@@ -7,7 +7,7 @@
 <div class="ss-card" style="margin:14px 16px 0;padding:22px">
 <span class="ss-pill"><span class="material-symbols-outlined" style="font-size:14px">payments</span> Booking fee</span>
 <h2 style="font-size:19px;font-weight:900;margin:14px 0 0">{{ booking.name }}</h2>
-<p style="font-size:13px;color:var(--ss-muted);margin-top:5px">{{ booking.visit.replace('T',' &middot; ') }}</p>
+<p style="font-size:13px;color:var(--ss-muted);margin-top:5px">{{ booking.visit.replace('T',' · ') }}</p>
 <p style="font-size:30px;font-weight:900;margin:16px 0;letter-spacing:-.02em">&#8377;{{ '%.2f'|format(booking.amount) }}</p>
 <button id="pay-button" type="button" class="ss-btn ss-btn-rose ss-btn-block" style="min-height:52px;font-size:15px;border:0">Pay with Razorpay</button>
 <p style="font-size:11px;color:#8a98a6;text-align:center;margin-top:12px">Test mode: pick Netbanking or Card. No real money is charged.</p></div>
