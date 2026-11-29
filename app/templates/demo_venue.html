@@ -36,7 +36,7 @@
 </section>
 
 <section class="ss-card dv-panel" id="book"><h2>Book a visit</h2>
-<form method="post" action="{{ url_for('main.demo_book', slug=venue.slug) }}" style="display:grid;gap:12px;margin-top:6px">
+<form method="post" action="{{ book_action }}" style="display:grid;gap:12px;margin-top:6px">
 <label style="font-size:12.5px;font-weight:800">Visit time<input class="ss-input" type="datetime-local" name="visit_date" value="{{ default_visit }}" required></label>
 <label class="ss-radio"><input type="radio" name="payment_mode" value="app" checked> Pay in app, &#8377;{{ fee }}</label>
 <label class="ss-radio"><input type="radio" name="payment_mode" value="pay_at_location"> Pay at location</label>
