@@ -71,13 +71,37 @@
                 <p class="text-slate-400 text-[10px] text-center mt-3">Ask the customer to complete the payment from
                     their booking, or accept the visit as pay-at-venue outside the app.</p>
                 {% elif booking.status in ['pending', 'confirmed'] %}
+                {% if pass_ok %}
+                <div class="w-full bg-emerald-50 text-emerald-600 font-bold py-3 rounded-2xl text-center text-sm mb-4">
+                    Customer pass verified
+                </div>
                 <form method="POST" action="{{ url_for('main.complete_booking', booking_id=booking.id) }}">
+                    <input type="hidden" name="p" value="{{ pass_value }}">
                     <button type="submit"
                         class="w-full bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform">
                         Verify &amp; Mark Completed
                     </button>
                 </form>
                 <p class="text-slate-400 text-[10px] text-center mt-3">Confirms this customer visited your venue.</p>
+                {% else %}
+                {% if pass_error %}
+                <div class="w-full bg-rose-50 text-rose-500 font-bold py-3 rounded-2xl text-center text-sm mb-4">
+                    That pass code does not match this booking
+                </div>
+                {% endif %}
+                <p class="text-navy-trust dark:text-white text-sm font-bold text-center mb-1">Customer pass needed</p>
+                <p class="text-slate-400 text-[11px] text-center mb-4">Scan the customer's QR pass, or enter the pass code shown under it.</p>
+                <form method="GET" action="{{ url_for('main.verify_booking', booking_id=booking.id) }}">
+                    <input type="text" name="p" placeholder="Pass code" autocomplete="off" autocapitalize="characters"
+                        style="width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #e2e8f0;border-radius:16px;font-size:16px;letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:12px">
+                    <button type="submit"
+                        class="w-full bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform">
+                        Check pass code
+                    </button>
+                </form>
+                <a href="{{ url_for('main.vendor_scan') }}"
+                    style="display:block;text-align:center;margin-top:14px;font-size:12px;font-weight:700;color:#ec4899">Scan QR with camera</a>
+                {% endif %}
                 {% elif booking.status == 'completed' %}
                 <div class="w-full bg-emerald-50 text-emerald-600 font-bold py-4 rounded-2xl text-center">
                     Already verified
