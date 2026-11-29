@@ -460,6 +460,41 @@ def user_dashboard():
     return render_template('user_dashboard.html', user=current_user, demo_bookings=demo_bookings_for_view())
 
 
+JUDGE_VENDOR_EMAIL = 'newtikka.vendor@example.com'
+JUDGE_BLOCKED_ENDPOINTS = {'main.vendor_edit', 'main.upload_images', 'main.vendor_onboard',
+                           'main.admin_dashboard', 'main.logout_google'}
+
+
+@main.route('/try/vendor')
+def try_vendor():
+    """Prototype entry for judges: opens the simulated The New Tikka vendor view without typing a login.
+    The session is limited to the booking dashboard, verify and complete actions (see judge_vendor_guard)."""
+    from app.models import User
+    user = User.query.filter_by(email=JUDGE_VENDOR_EMAIL, role='vendor').first()
+    if user is None:
+        flash('This demo vendor view is not available right now.', 'error')
+        return redirect(url_for('main.login'))
+    logout_user()
+    login_user(user)
+    session['judge_vendor'] = True
+    return redirect(url_for('main.vendor_dashboard'))
+
+
+@main.before_request
+def judge_vendor_guard():
+    """A judge entry session may use the dashboard and booking verification, but cannot change the
+    vendor profile, upload images or open other areas."""
+    if not session.get('judge_vendor') or not current_user.is_authenticated:
+        return None
+    if current_user.email != JUDGE_VENDOR_EMAIL:
+        return None
+    ep = request.endpoint or ''
+    if ep in JUDGE_BLOCKED_ENDPOINTS or ep.startswith('main.admin_'):
+        flash('This part is not available in the demo vendor view.', 'error')
+        return redirect(url_for('main.vendor_dashboard'))
+    return None
+
+
 @main.route('/vendor/<int:vendor_id>')
 def vendor_detail(vendor_id):
     """Detailed view for a specific vendor."""
