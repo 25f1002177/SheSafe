@@ -16,8 +16,8 @@
     </div>
 
     <div class="ss-searchrow">
-        <a class="ss-search" href="{{ url_for('main.explore', area='kgp') }}"><span class="material-symbols-outlined" style="font-size:19px">search</span>Search Tikka, Dreamland, PAN Loop...</a>
-        <a class="ss-tune" href="{{ url_for('main.explore', area='kgp') }}" aria-label="Open map filters"><span class="material-symbols-outlined">tune</span></a>
+        <a class="ss-search" href="{{ url_for('main.explore') }}"><span class="material-symbols-outlined" style="font-size:19px">search</span>Search Tikka, Dreamland, PAN Loop...</a>
+        <a class="ss-tune" href="{{ url_for('main.explore') }}" aria-label="Open map filters"><span class="material-symbols-outlined">tune</span></a>
     </div>
 
     {% if venues %}
@@ -38,7 +38,7 @@
 
     <div class="ss-section">
         <h2>Places near campus <span class="ss-tag">IIT KGP</span></h2>
-        <a href="{{ url_for('main.explore', area='kgp') }}">View all <span class="material-symbols-outlined" style="font-size:15px">chevron_right</span></a>
+        <a href="{{ url_for('main.explore') }}">View all <span class="material-symbols-outlined" style="font-size:15px">chevron_right</span></a>
     </div>
 
     {% for v in venues[:3] %}
