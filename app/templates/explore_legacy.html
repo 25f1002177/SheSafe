@@ -454,7 +454,7 @@
                         <div class="flex items-center gap-2 flex-wrap">
                             <div class="flex items-center gap-1.5 bg-green-50 px-2 py-1 rounded-lg text-green-700">
                                 <span class="material-symbols-outlined text-[16px]">directions_walk</span>
-                                <span class="font-bold text-[11px]">${distText}${showEta ? ' &bull; ' + walkTime + ' mins' : ' away'}</span>
+                                <span class="font-bold text-[11px]">${distText}${showEta ? ' &bull; ' + walkTime + (walkTime === 1 ? ' min' : ' mins') : ' away'}</span>
                             </div>
                             ${vendor.kind === 'listing' ? '' : `<div class="flex items-center gap-1 border-l border-slate-100 pl-3">
                                 <span class="material-symbols-outlined text-primary-pink text-[18px] fill-1">star</span>
