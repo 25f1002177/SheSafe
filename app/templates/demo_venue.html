@@ -31,18 +31,8 @@
     <p><span class="material-symbols-outlined">pin_drop</span>{{ venue.address }}</p>
 </div>
 
-<section class="ss-card dv-panel"><div class="dv-section-title">Customer ratings</div>
-    <div class="ss-scorecard" style="padding:0">
-        <div class="ss-bigscore"><b>{{ '%.1f'|format(venue.sample_rating) }}<span class="material-symbols-outlined">star</span></b><small>out of 5</small></div>
-        <div class="ss-bars">
-            <div class="ss-bar-row"><span>Average rating</span><span>{{ '%.1f'|format(venue.sample_rating) }}</span><div class="track"><div class="fill" style="width:{{ (venue.sample_rating / 5 * 100) | round | int }}%"></div></div></div>
-            <div class="ss-bar-row"><span>Reviews</span><span>{{ venue.sample_reviews|length }}</span></div>
-        </div>
-    </div>
-</section>
-
 <section class="ss-card dv-panel"><h2>Location</h2>
-    <a class="ss-btn ss-btn-navy ss-btn-block" href="{{ venue.maps_url }}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined">directions</span> View real place on Google Maps</a>
+    <a class="ss-btn ss-btn-navy ss-btn-block" href="{{ venue.maps_url }}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined">directions</span> Open in Google Maps</a>
 </section>
 
 <section class="ss-card dv-panel" id="book"><h2>Book a visit</h2>
@@ -52,9 +42,7 @@
 <label class="ss-radio"><input type="radio" name="payment_mode" value="pay_at_location"> Pay at location</label>
 <button type="submit" class="ss-btn ss-btn-navy ss-btn-block" style="min-height:52px;font-size:15px">Book</button></form></section>
 
-<section class="ss-card dv-panel" id="sample-reviews" style="margin-bottom:14px"><h2>Customer reviews</h2>
-{% for review in venue.sample_reviews %}<article class="review"><span class="ss-avatar" style="width:34px;height:34px;font-size:13px">{{ review.persona[0] }}</span><div class="who"><strong>{{ review.persona }}</strong> <span class="score">&#9733; {{ review.score }}/5</span><p>{{ review.text }}</p></div></article>{% endfor %}
-</section>
+<div style="height:130px"></div>
 
 <div class="dv-bookbar"><a href="#book"><span class="material-symbols-outlined">schedule</span> Book a visit</a></div>
 </div>
