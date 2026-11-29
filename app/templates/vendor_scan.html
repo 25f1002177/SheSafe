@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Scan Pass - SheSafe{% endblock %}
+{% block content %}
+<div
+    class="relative flex min-h-screen w-full flex-col overflow-x-hidden pb-32 max-w-[430px] mx-auto bg-white dark:bg-background-dark">
+    <div class="flex items-center px-5 pt-10 pb-4 justify-between sticky top-0 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md z-40 border-b border-slate-50 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('main.vendor_dashboard') }}"
+                class="flex size-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                <span class="material-symbols-outlined text-xl">arrow_back</span>
+            </a>
+            <h1 class="text-navy-trust dark:text-white text-xl font-black tracking-tight">Scan Customer Pass</h1>
+        </div>
+    </div>
+    <div class="px-5 pt-6">
+        <div style="position:relative;width:100%;aspect-ratio:1/1;background:#0f172a;border-radius:28px;overflow:hidden">
+            <video id="scan-video" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none"></video>
+            <div id="scan-idle" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px">
+                <span class="material-symbols-outlined" style="font-size:48px">qr_code_scanner</span>
+                <p style="font-size:13px;margin-top:8px;opacity:.8">Point the camera at the customer's QR pass</p>
+            </div>
+            <div id="scan-frame" style="display:none;position:absolute;inset:18%;border:3px solid #ec4899;border-radius:24px"></div>
+        </div>
+        <button id="scan-start" type="button"
+            class="w-full bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform"
+            style="margin-top:16px">Start camera</button>
+        <p id="scan-msg" style="text-align:center;font-size:12px;color:#64748b;margin-top:10px;min-height:18px"></p>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e8f0">
+            <p class="text-navy-trust dark:text-white text-sm font-bold text-center mb-1">No camera? Enter the pass code</p>
+            <p class="text-slate-400 text-[11px] text-center mb-4">The booking number and code are on the customer's pass screen.</p>
+            <form method="GET" action="{{ url_for('main.vendor_scan') }}">
+                <input type="text" name="ref" placeholder="Booking number, e.g. SAFE-23" autocomplete="off"
+                    style="width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #e2e8f0;border-radius:16px;font-size:16px;margin-bottom:10px">
+                <input type="text" name="code" placeholder="Pass code" autocomplete="off" autocapitalize="characters"
+                    style="width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #e2e8f0;border-radius:16px;font-size:16px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">
+                <button type="submit"
+                    class="w-full bg-navy-trust text-white font-bold py-4 rounded-2xl active:scale-[0.98] transition-transform">
+                    Check pass
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var video = document.getElementById('scan-video');
+    var idle = document.getElementById('scan-idle');
+    var frame = document.getElementById('scan-frame');
+    var msg = document.getElementById('scan-msg');
+    var btn = document.getElementById('scan-start');
+    var stream = null, done = false, detector = null, canvas = document.createElement('canvas'), jsQRLoaded = false;
+
+    function say(t) { msg.textContent = t; }
+
+    function handle(text) {
+        if (done) return;
+        var u;
+        try { u = new URL(text, location.origin); } catch (e) { say('That QR is not a SheSafe pass.'); return; }
+        if (u.origin !== location.origin || !/^\/booking\/\d+\/verify$/.test(u.pathname) || !u.searchParams.get('p')) {
+            say('That QR is not a SheSafe pass.');
+            return;
+        }
+        done = true;
+        say('Pass found. Opening...');
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        location.href = u.pathname + '?p=' + encodeURIComponent(u.searchParams.get('p'));
+    }
+
+    function loadJsQR(cb) {
+        if (window.jsQR) return cb();
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.onload = cb;
+        s.onerror = function () { say('Could not load the scanner. Use the pass code below.'); };
+        document.head.appendChild(s);
+    }
+
+    function tick() {
+        if (done) return;
+        if (video.readyState >= 2) {
+            if (detector) {
+                detector.detect(video).then(function (codes) {
+                    if (codes && codes.length) handle(codes[0].rawValue);
+                }).catch(function () {});
+            } else if (window.jsQR) {
+                var w = video.videoWidth, h = video.videoHeight;
+                if (w && h) {
+                    canvas.width = w; canvas.height = h;
+                    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(video, 0, 0, w, h);
+                    var img = ctx.getImageData(0, 0, w, h);
+                    var code = window.jsQR(img.data, w, h);
+                    if (code && code.data) handle(code.data);
+                }
+            }
+        }
+        setTimeout(tick, 200);
+    }
+
+    // Test hook and fallback: lets a QR image or other source feed a decoded value into the same handler.
+    window.handleScanResult = handle;
+
+    btn.addEventListener('click', function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            say('Camera is not available here. Use the pass code below.');
+            return;
+        }
+        say('Starting camera...');
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
+            stream = s;
+            video.srcObject = s;
+            video.style.display = 'block';
+            idle.style.display = 'none';
+            frame.style.display = 'block';
+            btn.style.display = 'none';
+            return video.play();
+        }).then(function () {
+            say('Scanning...');
+            if ('BarcodeDetector' in window) {
+                try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+            }
+            if (detector) { tick(); } else { loadJsQR(tick); }
+        }).catch(function () {
+            say('Camera permission was blocked. Use the pass code below.');
+        });
+    });
+})();
+</script>
+{% endblock %}
