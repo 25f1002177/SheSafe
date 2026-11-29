@@ -43,11 +43,6 @@
             <p class="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1">Total Revenue</p>
             <h2 class="text-3xl font-black tabular-nums">₹{{
                 "%.2f"|format((user.vendor_profile.bookings | selectattr('payment_status', 'equalto', 'paid') | list + user.vendor_profile.bookings | selectattr('payment_mode', 'equalto', 'pay_at_location') | selectattr('status', 'equalto', 'completed') | list) | sum(attribute='amount')) }}</h2>
-            <div class="flex items-center gap-2 mt-4 text-[11px] font-bold text-primary">
-                <span class="material-symbols-outlined text-sm">trending_up</span>
-                <span>+12.4% from last month</span>
-                    <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">Demo</span>
-            </div>
         </div>
         <div
             class="bg-white dark:bg-slate-900 rounded-[32px] p-5 border border-slate-100 dark:border-slate-800 shadow-sm">
@@ -140,27 +135,6 @@
         </div>
     </div>
 
-    <!-- Payout Section (Visual only) -->
-    <div class="px-5">
-        <div
-            class="bg-white dark:bg-slate-900 rounded-[32px] p-6 border border-slate-100 dark:border-slate-800 shadow-sm">
-            <div class="flex justify-between items-center mb-6">
-                <div>
-                    <h4 class="text-navy-trust dark:text-white font-bold text-base">Next Payout</h4>
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5 italic">Est.
-                        Processing: Feb 28</p>
-                        <span class="mt-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">Demo</span>
-                </div>
-                <div class="text-right">
-                    <span class="text-xl font-black text-navy-trust dark:text-white">₹2,450.00</span>
-                </div>
-            </div>
-            <button
-                class="w-full bg-slate-50 dark:bg-slate-800 text-slate-400 py-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest cursor-not-allowed">
-                Verification Required for Payout
-            </button>
-        </div>
-    </div>
     {% endif %}
 </div>
 {% endblock %}
