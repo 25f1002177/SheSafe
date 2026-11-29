@@ -913,6 +913,9 @@ def pay_booking(booking_id):
     if booking.payment_status == 'paid':
         return redirect(url_for('main.booking_confirmation', booking_id=booking.id))
 
+    if request.args.get('err'):
+        flash('Payment could not be verified. You have not been charged by us; please try again.', 'error')
+
     auth = get_razorpay_auth()
     if auth is None or not booking.razorpay_order_id:
         flash('Online payment is not available right now. Please try again later.', 'error')
@@ -943,20 +946,19 @@ def pay_booking_callback(booking_id):
     if auth is None or not booking.razorpay_order_id or order_id != booking.razorpay_order_id:
         booking.payment_status = 'failed'
         db.session.commit()
-        flash('Payment could not be verified. You have not been charged by us; please try again.', 'error')
-        return redirect(url_for('main.pay_booking', booking_id=booking.id))
+        return redirect(url_for('main.pay_booking', booking_id=booking.id, err=1))
 
     if not razorpay_verify_signature(auth, order_id, payment_id, signature):
         booking.payment_status = 'failed'
         db.session.commit()
-        flash('Payment verification failed. You have not been charged by us; please try again.', 'error')
-        return redirect(url_for('main.pay_booking', booking_id=booking.id))
+        return redirect(url_for('main.pay_booking', booking_id=booking.id, err=1))
 
     booking.payment_status = 'paid'
     booking.razorpay_payment_id = payment_id
     db.session.commit()
-    flash('Payment successful! Your booking is confirmed.', 'success')
-    return redirect(url_for('main.booking_confirmation', booking_id=booking.id))
+    # No flash or session write here: this is a cross-site POST that arrives without the session
+    # cookie, and writing the session would replace the user's logged-in cookie with an empty one.
+    return redirect(url_for('main.booking_confirmation', booking_id=booking.id, paid=1))
 
 
 @main.route('/booking/confirmation/<int:booking_id>')
@@ -970,7 +972,10 @@ def booking_confirmation(booking_id):
     if booking.user_id != current_user.id and current_user.role != 'admin':
         flash('Unauthorized access.', 'error')
         return redirect(url_for('main.index'))
-        
+
+    if request.args.get('paid') == '1' and booking.payment_status == 'paid':
+        flash('Payment successful! Your booking is confirmed.', 'success')
+
     return render_template('booking_confirmation.html', booking=booking)
 
 
