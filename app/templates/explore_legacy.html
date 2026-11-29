@@ -422,7 +422,7 @@
 
         sortedVendors.forEach((vendor, index) => {
             const distText = vendor.dist < 1000 ? Math.round(vendor.dist) + 'm' : (vendor.dist / 1000).toFixed(1) + 'km';
-            const walkTime = Math.round(vendor.dist / 80);
+            const walkTime = Math.max(1, Math.round(vendor.dist / 80));
             const showEta = vendor.dist <= 5000;
 
             const card = document.createElement('div');
