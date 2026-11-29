@@ -20,7 +20,7 @@
                 </div>
                 <div>
                     <h2 class="text-navy-trust dark:text-white text-lg font-bold leading-tight">{{ booking.vendor.business_name }}</h2>
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mt-0.5">Demo booking fee</p>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mt-0.5">Booking fee (test mode)</p>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-6 mb-6">
@@ -55,7 +55,7 @@
             amount: {{ (booking.amount * 100) | int }},
             currency: 'INR',
             name: 'SheSafe Demo',
-            description: 'Demo booking fee · #SAFE-{{ booking.id }}',
+            description: 'Booking fee (test mode) · #SAFE-{{ booking.id }}',
             order_id: {{ booking.razorpay_order_id | tojson }},
             callback_url: {{ url_for('main.pay_booking_callback', booking_id=booking.id, _external=True) | tojson }},
             method: {netbanking:true,card:true,upi:false,wallet:false,emi:false,paylater:false},
