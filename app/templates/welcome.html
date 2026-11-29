@@ -25,7 +25,6 @@
     <div class="ss-hero">
         <div class="ss-hero-top">
             <span class="ss-glass"><span class="material-symbols-outlined">near_me</span> Closest washroom</span>
-            <span class="ss-glass"><span class="material-symbols-outlined">star</span> {{ '%.1f'|format(v.sample_rating) }} / 5</span>
         </div>
         <h2>{{ v.name }}</h2>
         <p class="ss-hero-meta"><span class="material-symbols-outlined">directions_walk</span> {{ v.area }}</p>
@@ -45,7 +44,6 @@
     <article class="ss-card ss-vcard">
         <div class="ss-vcard-top">
             <h3>{{ v.name }}</h3>
-            <span class="ss-rate"><span class="material-symbols-outlined">star</span> {{ '%.1f'|format(v.sample_rating) }} <small>({{ v.sample_reviews|length }})</small></span>
         </div>
         <p class="ss-addr"><span class="material-symbols-outlined">location_on</span>{{ v.address }}</p>
         <div class="ss-vcard-foot">
@@ -63,7 +61,7 @@
         <span><strong>Emergency helpline</strong><small>Call 112, India's national emergency number</small></span>
     </a>
 
-    <p style="margin:18px 22px 0;font-size:11px;line-height:1.5;color:#8a98a6;text-align:center">Presentation build: listings, ratings and bookings are illustrative.</p>
+    <p style="margin:18px 22px 0;font-size:11px;line-height:1.5;color:#8a98a6;text-align:center">Places shown are nearby locations for discovery. Payments run in test mode.</p>
 </div>
 <script>
 /* Warm the pages people open next (first render on a fresh server instance is the slow one). GET only, no side effects. */
