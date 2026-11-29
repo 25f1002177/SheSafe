@@ -495,6 +495,16 @@ def judge_vendor_guard():
     return None
 
 
+@main.app_context_processor
+def _judge_display_helpers():
+    def shown_name(user):
+        """Customer name for vendor screens; the public judge session sees a generic label."""
+        if session.get('judge_vendor') and current_user.is_authenticated and current_user.email == JUDGE_VENDOR_EMAIL:
+            return 'Visitor'
+        return user.name
+    return {'shown_name': shown_name}
+
+
 @main.route('/vendor/<int:vendor_id>')
 def vendor_detail(vendor_id):
     """Detailed view for a specific vendor."""
