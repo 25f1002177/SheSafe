@@ -98,7 +98,14 @@ def kgp_demo_venue(slug):
     from datetime import datetime, timedelta
     from zoneinfo import ZoneInfo
     default_visit = (datetime.now(ZoneInfo('Asia/Kolkata')) + timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M')
-    return render_template('demo_venue.html', venue=venue, default_visit=default_visit, fee=DEMO_BOOKING_FEE_INR)
+    # A campus place with a matching vendor account books through the persisted vendor flow,
+    # so the booking, test payment, QR pass and redemption all reach that vendor's dashboard.
+    from app.models import Vendor
+    from sqlalchemy import func
+    linked = Vendor.query.filter(func.lower(Vendor.business_name) == venue['name'].strip().lower()).first()
+    book_action = url_for('main.book_vendor', vendor_id=linked.id) if linked else url_for('main.demo_book', slug=slug)
+    return render_template('demo_venue.html', venue=venue, default_visit=default_visit, fee=DEMO_BOOKING_FEE_INR,
+                           book_action=book_action)
 
 
 @main.route('/ask-ai')
