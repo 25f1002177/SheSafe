@@ -484,9 +484,10 @@ def try_vendor():
 def judge_vendor_guard():
     """A judge entry session may use the dashboard and booking verification, but cannot change the
     vendor profile, upload images or open other areas."""
-    if not session.get('judge_vendor') or not current_user.is_authenticated:
+    if not session.get('judge_vendor'):
         return None
-    if current_user.email != JUDGE_VENDOR_EMAIL:
+    if not current_user.is_authenticated or current_user.email != JUDGE_VENDOR_EMAIL:
+        session.pop('judge_vendor', None)  # a normal login or logout ends the judge session
         return None
     ep = request.endpoint or ''
     if ep in JUDGE_BLOCKED_ENDPOINTS or ep.startswith('main.admin_'):
@@ -996,19 +997,18 @@ def booking_qr(booking_id):
     from app.models import Booking
     booking = Booking.query.get_or_404(booking_id)
     
-    # Ensure user can only see their own booking (unless admin or the vendor of the booking)
+    # The pass belongs to the customer: only the booking owner (or an admin) can open it.
+    # A vendor must never be able to view or regenerate it, otherwise it proves nothing.
     is_admin = current_user.role == 'admin'
     is_owner = booking.user_id == current_user.id
-    is_vendor = current_user.role == 'vendor' and current_user.vendor_profile and booking.vendor_id == current_user.vendor_profile.id
-    
-    if not (is_admin or is_owner or is_vendor):
+
+    if not (is_admin or is_owner):
         flash('Unauthorized access.', 'error')
         return redirect(url_for('main.index'))
-    
-    # QR encodes the vendor verification link so a vendor can scan it with any
-    # phone camera and open the verification page directly.
-    qr_data = url_for('main.verify_booking', booking_id=booking.id, _external=True)
-    
+
+    code = _pass_code(booking)
+    qr_data = url_for('main.verify_booking', booking_id=booking.id, p=code, _external=True)
+
     # Create QR code
     qr = qrcode.QRCode(
         version=1,
@@ -1026,7 +1026,7 @@ def booking_qr(booking_id):
     img.save(buffered, format="PNG")
     qr_base64 = base64.b64encode(buffered.getvalue()).decode('utf-8')
     
-    return render_template('booking_qr.html', booking=booking, qr_code=qr_base64)
+    return render_template('booking_qr.html', booking=booking, qr_code=qr_base64, pass_code=code[:5] + '-' + code[5:])
 
 
 @main.route('/booking/<int:booking_id>/feedback', methods=['GET', 'POST'])
@@ -1099,7 +1099,12 @@ def complete_booking(booking_id):
     if booking.vendor_id != current_user.vendor_profile.id:
         flash('Unauthorized access.', 'error')
         return redirect(url_for('main.vendor_dashboard'))
-    
+
+    # A visit can only be completed with the customer's own pass (QR or pass code).
+    if not _pass_ok(booking, request.form.get('p', '')):
+        flash("Scan the customer's pass or enter their pass code to complete this visit.", 'error')
+        return redirect(url_for('main.vendor_scan'))
+
     if booking.status == 'completed':
         flash('This booking was already verified.', 'info')
         return redirect(url_for('main.vendor_dashboard'))
@@ -1116,6 +1121,39 @@ def complete_booking(booking_id):
     flash('Booking marked as completed. The user can now leave a review!', 'success')
     return redirect(url_for('main.vendor_dashboard'))
 
+def _pass_code(booking):
+    """Unique pass code for a booking. HMAC over the booking id keyed with the server secret
+    plus the customer's password hash (which only the server knows), so neither a vendor nor
+    anyone with the booking id can derive it."""
+    import hmac, hashlib
+    key = ('%s|%s' % (current_app.config['SECRET_KEY'], booking.user.password_hash or '')).encode()
+    digest = hmac.new(key, ('booking-pass:%d' % booking.id).encode(), hashlib.sha256).digest()
+    return base64.b32encode(digest).decode()[:10]
+
+
+def _pass_ok(booking, code):
+    import hmac
+    code = ''.join(ch for ch in (code or '').upper() if ch.isalnum())
+    if len(code) != 10:
+        return False
+    return hmac.compare_digest(code, _pass_code(booking))
+
+
+@main.route('/vendor/scan')
+@vendor_required
+def vendor_scan():
+    """Vendor scanner: camera scan of the customer's QR, or manual booking number + pass code."""
+    ref = request.args.get('ref', '').strip()
+    code = request.args.get('code', '').strip()
+    if ref or code:
+        digits = ''.join(ch for ch in ref if ch.isdigit())
+        if not digits or len(digits) > 9 or not code:
+            flash('Enter the booking number and the pass code.', 'error')
+        else:
+            return redirect(url_for('main.verify_booking', booking_id=int(digits), p=code))
+    return render_template('vendor_scan.html')
+
+
 @main.route('/booking/<int:booking_id>/verify')
 @vendor_required
 def verify_booking(booking_id):
@@ -1128,7 +1166,10 @@ def verify_booking(booking_id):
         flash('This booking belongs to a different venue.', 'error')
         return redirect(url_for('main.vendor_dashboard'))
 
-    return render_template('verify_booking.html', booking=booking)
+    code = request.args.get('p', '')
+    pass_ok = _pass_ok(booking, code)
+    return render_template('verify_booking.html', booking=booking, pass_ok=pass_ok,
+                           pass_error=bool(code) and not pass_ok, pass_value=code if pass_ok else '')
 
 @main.route('/vendor/bookings')
 @vendor_required
